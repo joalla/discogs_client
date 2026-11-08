@@ -471,11 +471,28 @@ class MixedPaginatedList(BasePaginatedResponse):
         self._list_key = key
 
     def _transform(self, item):
-        # In some cases, we want to map the 'title' key we get back in search
-        # results to 'name'. This way, you can repr() a page of search results
-        # without making 50 requests.
+        """Turn a raw search result into the matching model object.
+
+        Search results don't use the same keys as the full objects, so a few
+        are copied over. This way the attributes below can be read from a page
+        of search results without one extra request per item:
+
+        - ``label`` and ``artist`` results: ``title`` is copied to ``name``.
+        - ``release`` and ``master`` results: ``genre`` and ``style`` are
+          copied to ``genres`` and ``styles``. If the result already has
+          ``genres`` or ``styles``, those values are kept.
+
+        Other attributes that are missing from the search result still fetch
+        the full object the first time they are read.
+        """
         if item['type'] in ('label', 'artist'):
             item['name'] = item['title']
+
+        if item['type'] in ('release', 'master'):
+            if 'genre' in item:
+                item.setdefault('genres', item['genre'])
+            if 'style' in item:
+                item.setdefault('styles', item['style'])
 
         return CLASS_MAP[item['type']](self.client, item)
 
@@ -483,7 +500,8 @@ class MixedPaginatedList(BasePaginatedResponse):
 class Artist(PrimaryAPIObject):
     """An object describing an artist"""
     id = SimpleField()  #:
-    name = SimpleField()  #:
+    #: In search results, this is populated from the API's ``title`` key.
+    name = SimpleField()
     real_name = SimpleField(key='realname')  #:
     images = SimpleField()  #:
     profile = SimpleField()  #:
@@ -526,12 +544,16 @@ class Release(PrimaryAPIObject):
     thumb = SimpleField()  #:
     data_quality = SimpleField()  #:
     status = SimpleField()  #:
-    genres = SimpleField()  #:
+    #: In search results, this is populated from the API's singular
+    #: ``genre`` key.
+    genres = SimpleField()
     images = SimpleField()  #:
     country = SimpleField()  #:
     notes = SimpleField()  #:
     formats = SimpleField()  #:
-    styles = SimpleField()  #:
+    #: In search results, this is populated from the API's singular
+    #: ``style`` key.
+    styles = SimpleField()
     url = SimpleField(key='uri')  #:
     videos = ListField('Video')  #:
     tracklist = ListField('Track')  #:
@@ -617,9 +639,13 @@ class Master(PrimaryAPIObject):
     id = SimpleField()  #:
     title = SimpleField()  #:
     data_quality = SimpleField()  #:
-    styles = SimpleField()  #:
+    #: In search results, this is populated from the API's singular
+    #: ``style`` key.
+    styles = SimpleField()
     year = SimpleField()  #:
-    genres = SimpleField()  #:
+    #: In search results, this is populated from the API's singular
+    #: ``genre`` key.
+    genres = SimpleField()
     images = SimpleField()  #:
     url = SimpleField(key='uri')  #:
     videos = ListField('Video')  #:
@@ -637,7 +663,8 @@ class Master(PrimaryAPIObject):
 
 class Label(PrimaryAPIObject):
     id = SimpleField()  #:
-    name = SimpleField()  #:
+    #: In search results, this is populated from the API's ``title`` key.
+    name = SimpleField()
     profile = SimpleField()  #:
     urls = SimpleField()  #:
     images = SimpleField()  #:
