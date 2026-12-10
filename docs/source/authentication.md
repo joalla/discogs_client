@@ -53,6 +53,7 @@ an appplication". Fill out the form, copy consumer key and secret and optionally
 add a custom callback url.
 
 1. Importing the client library:
+
     ```python
     import discogs_client
     ```
@@ -101,7 +102,7 @@ add a custom callback url.
     If you are writing a web application, you can specify a string argument
     to this method that will be used as the `callback_url`:
 
-    ```
+    ```python
     d.get_authorize_url('https://your.callback.url')
     ```
 

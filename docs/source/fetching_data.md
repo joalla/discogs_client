@@ -10,7 +10,7 @@ Most data about releases can be queried without having to authenticate using you
 
 Almost all data available on a Release page on the Discogs website is available using the `python3-discogs-client` library. If you were to run `dir()` on the `release` object, you would see the following list of all objects available to query, where 20017387 is the release ID.   Some common examples are shown below.
 
-```
+```python
 # Authenticate using your Client object
 d = discogs_client.Client(config.agent, user_token=config.my_token)
 
@@ -21,28 +21,28 @@ print(dir(d.release(20017387)))
 
 ### Artists
 
-```
+```python
 print(d.release(20017387).artists[0].name, type(d.release(1443762).artists))
 ```
 returns a list of Artists associated with the release:
 
-```
+```text
 Chvrches <class 'list'>
 ```
 
 This returns a list as some releases have multiple artists:
 
-```
+```text
 [<Artist 2672269 'Poliça'>, <Artist 4771951 'Stargaze (4)'>] Music For The Long Emergency
 ```
 
 Data returns a dictionary including the URL to the page for the given release:
 
-```
+```python
 print(d.release(20017387).data)
 ```
 
-```
+```text
 {'id': 20017387, 'resource_url': 'https://api.discogs.com/releases/20017387'}
 ```
 
@@ -50,11 +50,11 @@ print(d.release(20017387).data)
 
 Formats returns a list of dictionaries that includes the kind of release, such as CD, Vinyl, and any other special properties of the release:
 
-```
+```python
 print(d.release(20017387).formats)
 ```
 
-```
+```text
 [{'name': 'Vinyl', 'qty': '1', 'text': 'Red Transparent', 'descriptions': ['LP', 'Album']}]
 ```
 
@@ -62,11 +62,11 @@ print(d.release(20017387).formats)
 
 Genres returns a list of genres associated with the release:
 
-```
+```python
 print(d.release(20017387).genres)
 ```
 
-```
+```text
 ['Electronic', 'Pop']
 ```
 
@@ -74,11 +74,11 @@ print(d.release(20017387).genres)
 
 Images returns a list of all images and its URL associated with the release.  You must be authenticated to get the image URL.  The first image is is the primary image found on the Release page:
 
-```
+```python
 print(d.release(20017387).images[0])
 ```
 
-```
+```text
 {'type': 'primary', 'uri': 'https://img.discogs.com/XbUkIoS6p-yb9U36xSKethiXs0U=/fit-in/600x600/filters:strip_icc():format(jpeg):mode_rgb():quality(90)/discogs-images/R-20017387-1631064590-2485.jpeg.jpg', 'resource_url': 'https://img.discogs.com/XbUkIoS6p-yb9U36xSKethiXs0U=/fit-in/600x600/filters:strip_icc():format(jpeg):mode_rgb():quality(90)/discogs-images/R-20017387-1631064590-2485.jpeg.jpg', 'uri150': 'https://img.discogs.com/tbjnf4pVYhNvxNRDqZWrXtkKZcc=/fit-in/150x150/filters:strip_icc():format(jpeg):mode_rgb():quality(40)/discogs-images/R-20017387-1631064590-2485.jpeg.jpg', 'width': 600, 'height': 600}
 ```
 
@@ -86,19 +86,19 @@ print(d.release(20017387).images[0])
 
 Tracklist returns a list of tracks and track position on the album associated with the release:
 
-```
+```python
 print(d.release(20017387).tracklist)
 ```
 
-```
+```text
 [<Track 'A1' 'Asking For A Friend'>, <Track 'A2' 'He Said She Said'>, <Track 'A3' 'California'>, <Track 'A4' 'Violent Delights'>, <Track 'A5' 'How Not To Drown '>, <Track 'B1' 'Final Girl'>, <Track 'B2' 'Good Girls'>, <Track 'B3' 'Lullabies'>, <Track 'B4' 'Nightmares'>, <Track 'B5' "Better If You Don't">]
 ```
 
-```
+```python
 print(d.release(20017387).tracklist[0].title)
 ```
 
-```
+```text
 Asking For A Friend
 ```
 ### Community Details
@@ -114,7 +114,7 @@ print(community_details.have)
 print(community_details.contributors)
 ```
 
-```
+```text
 <CommunityDetails want/have: 34/74>
 <Rating avg: 4.5>
 34
@@ -130,25 +130,25 @@ To access the collection an [authenticated Client object](authentication.md) is 
 
 Assuming the {class}`.Client` object is called `d`:
 
-```
+```python
 me=d.identity()
 print(me)
 ```
 
 will return:
 
-```
+```text
 <User 123456 'discogs_username'>
 ```
 
 Loop through _all_ the items in the collection:
 
-```
+```python
 for item in me.collection_folders[0].releases:
     print(item)
 ```
 
-```
+```text
 <CollectionItemInstance 731053 'DJ-Kicks'>
 <CollectionItemInstance 2230329 'Drumlesson Zwei'>
 <CollectionItemInstance 6794957 'The K&D Sessions™'>
@@ -167,38 +167,38 @@ The items in the collection always are {class}`.CollectionItemInstance` objects.
 
 To loop through the "Uncategorized" folder:
 
-```
+```python
 for item in me.collection_folders[1].releases:
     print(item)
 ```
 
 Find out more about the available attributes of a {class}`.CollectionItemInstance`:
 
-```
+```python
 print(dir(me.collection_folders[1].releases[123]:
 ```
 
-```
+```text
 ['__class__', '__delattr__', '__dict__', '__dir__', '__doc__', '__eq__', '__format__', '__ge__', '__getattribute__', '__gt__', '__hash__', '__init__', '__init_subclass__', '__le__', '__lt__', '__module__', '__ne__', '__new__', '__reduce__', '__reduce_ex__', '__repr__', '__setattr__', '__sizeof__', '__str__', '__subclasshook__', '__weakref__', '_known_invalid_keys', 'changes', 'client', 'data', 'date_added', 'delete', 'fetch', 'folder_id', 'id', 'notes', 'rating', 'refresh', 'release', 'save']
 ```
 
 Get a full {class}`.Release` object of a collection item:
 
-```
+```python
 print(me.collection_folders[1].releases[123].release)
 ```
 
-```
+```text
 <Release 1692728 'Phylyps Trak II'>
 ```
 
 Get the {attr}`~.Release.title` of the {class}`.Release`:
 
-```
+```python
 print(me.collection_folders[1].releases[123].release.title)
 ```
 
-```
+```text
 Phylyps Trak II
 ```
 
@@ -301,7 +301,7 @@ print(release.fetch('id'))
 print(release.fetch('community')['rating'])
 ```
 
-```python
+```text
 1026691
 1026691
 {'count': 274, 'average': 4.38}

@@ -23,19 +23,19 @@ Sometimes you might want to use a feature that has not been released yet, such a
 
 You can install from a development branch like this:
 
-```
+```sh
 pip install -e git+https://github.com/pr_submitters_user_name/discogs_client@feature_branch_name#egg=python3-discogs-client
 ```
 
 Or temporarily write this into your requirements.txt:
 
-```
+```text
 -e git+https://github.com/pr_submitters_user_name/discogs_client@feature_branch_name#egg=python3-discogs-client
 ```
 
 And then re-install all the dependent packages using the file as the input
 source:
-```
+```sh
 pip install -r requirements.txt --update
 ```
 
