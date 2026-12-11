@@ -6,7 +6,7 @@ The first step is to fork the repository.  In the upper right hand corner of Git
 
 The second step is to clone the ```python3-discogs-client``` library to your computer.  From the ```python3-discogs-client``` fork you just created, press the ```Code``` button, copy the ```git``` URL and clone it in your code editor of choice, or use the terminal:
 
-```
+```sh
 git clone <git url>
 ```
 
@@ -14,7 +14,7 @@ git clone <git url>
 
 Being located in the root of the repo, install Sphinx and its requirements.
 
-```
+```sh
 pip install -e '.[docs]'
 ```
 
@@ -22,7 +22,7 @@ pip install -e '.[docs]'
 
 Create a new branch in git and start editing the documentation:
 
-```
+```sh
 git checkout -b my_docs_changes_branch
 ```
 
@@ -34,8 +34,6 @@ Almost all documentation is written using the Markdown format.  The exception is
 
 To build the documenation on your local machine change into the ```docs/``` directory and run ```make html```.  Find the output in the ```docs/build/html``` directory.
 
-We recommend using Python 3.9 or Python 3.11 for building the documentation.
-
 Check the command line input to make sure no errors occurred.  If there is an error, fix it, and re-run the command. You can ignore warnings similar to this one:
 
 `docstring of discogs_client.models.Artist.id:10: WARNING: Unexpected indentation.`
@@ -44,7 +42,7 @@ Open `docs/build/html/index.html` in your web browser to review the changes.  Af
 
 For some changes it's necessary to clean up before build:
 
-```
+```sh
 make clean; make html
 ```
 
