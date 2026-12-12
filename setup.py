@@ -4,7 +4,7 @@ from setuptools import setup
 
 setup(
         name='python3-discogs-client',
-        version='2.10',
+        version='2.11',
         description='Python API client for Discogs',
         python_requires='>=3.11',
         license_expression='BSD-2-Clause-Views',
