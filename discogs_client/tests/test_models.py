@@ -390,6 +390,17 @@ class ModelsTestCase(DiscogsClientTestCase):
         self.assertEqual(me.data['consumer_name'], 'Test Client')
         self.assertEqual(me, self.d.user('example'))
 
+    def test_release_barcodes(self):
+        """Barcodes are picked out of a release's identifiers"""
+        r = self.d.release(3)
+        self.assertEqual(r.identifiers, [{'type': 'Barcode', 'value': '074646362822'}])
+        self.assertEqual(r.barcodes, ['074646362822'])
+
+        # Only matrix/runout identifiers, no barcode
+        r = self.d.release(2)
+        self.assertEqual(len(r.identifiers), 2)
+        self.assertEqual(r.barcodes, [])
+
     def test_marketplace_stats(self):
         """Release stats can be fetched and parsed"""
         stats = self.d.release(1).marketplace_stats
