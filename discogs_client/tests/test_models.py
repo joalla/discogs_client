@@ -144,6 +144,32 @@ class ModelsTestCase(DiscogsClientTestCase):
             self.assertEqual(e.status_code, 404)
             self.assertEqual('404: Resource not found.', str(e))
 
+    def test_track_sub_tracks(self):
+        """An index track's parts are Track objects in sub_tracks"""
+        from discogs_client.models import Track
+        r = Release(self.m, {
+            'id': 5,
+            'title': 'Suite',
+            'tracklist': [
+                {'type_': 'track', 'position': 'A1', 'title': 'Intro',
+                 'duration': '1:00'},
+                {'type_': 'index', 'position': '', 'title': 'The Suite',
+                 'duration': '', 'sub_tracks': [
+                     {'type_': 'track', 'position': 'A2a', 'title': 'Part One',
+                      'duration': '3:10'},
+                     {'type_': 'track', 'position': 'A2b', 'title': 'Part Two',
+                      'duration': '4:20'},
+                 ]},
+            ],
+        })
+        intro, suite = r.tracklist
+        self.assertEqual(intro.sub_tracks, [])
+        self.assertEqual(len(suite.sub_tracks), 2)
+        self.assertTrue(isinstance(suite.sub_tracks[0], Track))
+        self.assertEqual(suite.sub_tracks[0].position, 'A2a')
+        self.assertEqual(suite.sub_tracks[1].title, 'Part Two')
+        self.assertEqual(suite.sub_tracks[1].duration, '4:20')
+
     def test_parent_label(self):
         """Test parent_label / sublabels relationship"""
         l = self.d.label(1)

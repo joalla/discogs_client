@@ -946,6 +946,9 @@ class Track(SecondaryAPIObject):
     title = SimpleField()  #:
     artists = ListField('Artist')  #: FIXME could an artist in this list contain the "join" field as well?
     credits = ListField('Artist', key='extraartists')  #:
+    #: For an index track (a track made of several parts), a list of the
+    #: ``Track`` objects for those parts. Empty for other tracks.
+    sub_tracks = ListField('Track')
 
     def __repr__(self):
         return '<Track {0!r} {1!r}>'.format(self.position, self.title)
