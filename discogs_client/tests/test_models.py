@@ -25,6 +25,30 @@ class ModelsTestCase(DiscogsClientTestCase):
         r = self.d.release(1)
         self.assertEqual(r.title, 'Stockholm')
 
+    def test_release_series(self):
+        """A release's series are Label objects with their catalog number"""
+        from discogs_client.models import Label
+        self.assertEqual(self.d.release(1).series, [])
+
+        r = Release(self.m, {
+            'id': 5,
+            'title': 'Profound Sounds Vol. 1',
+            'series': [{
+                'id': 123,
+                'name': 'Profound Sounds',
+                'catno': 'Vol. 1',
+                'entity_type': '2',
+                'entity_type_name': 'Series',
+                'resource_url': '/labels/123',
+            }],
+        })
+        series = r.series
+        self.assertEqual(len(series), 1)
+        self.assertTrue(isinstance(series[0], Label))
+        self.assertEqual(series[0].id, 123)
+        self.assertEqual(series[0].name, 'Profound Sounds')
+        self.assertEqual(series[0].catno, 'Vol. 1')
+
     def test_master(self):
         """Masters can be fetched and parsed"""
         m = self.d.master(4242)

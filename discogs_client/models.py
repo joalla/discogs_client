@@ -570,6 +570,9 @@ class Release(PrimaryAPIObject):
     #: published on one label only, this will always be a list.
     labels = ListField('Label')
     companies = ListField('Label')  #:
+    #: A list of ``Label`` objects for the series this release belongs to,
+    #: with ``catno`` holding its number in the series. Empty if it has none.
+    series = ListField('Label')
     community = ObjectField("communitydetails")  #:
 
     def __init__(self, client, dict_):
