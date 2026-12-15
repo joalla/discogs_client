@@ -151,6 +151,47 @@ class CoreTestCase(DiscogsClientTestCase):
         self.assertEqual(results[4].id, 105)  # page 3, last item
         self.assertRaises(IndexError, lambda: results[5])
 
+    def test_pagination_slice(self):
+        """PaginatedLists can be sliced like a list, across pages"""
+        results = self.d.artist(1).releases
+        ids = [r.id for r in results]
+
+        self.assertIsInstance(results[:3], list)
+        self.assertEqual([r.id for r in results[:3]], ids[:3])
+        self.assertEqual([r.id for r in results[48:52]], ids[48:52])
+        self.assertEqual([r.id for r in results[55:100]], ids[55:])
+        self.assertEqual([r.id for r in results[-2:]], ids[-2:])
+        self.assertEqual([r.id for r in results[::20]], ids[::20])
+        self.assertEqual(results[100:], [])
+
+    def test_pagination_slice_with_overstated_count(self):
+        """Slicing stops at the last real item if the API overstates the count"""
+        client = Client('ua')
+        client._base_url = ''
+        client._trust_per_page = False
+        client._fetcher = MemoryFetcher({
+            '/artists/1': (
+                b'{"id": 1, "name": "Badger", "releases_url": "/artists/1/releases"}',
+                200,
+            ),
+            '/artists/1/releases?page=1&per_page=50': (
+                b'{"pagination": {"per_page": 50, "pages": 2, "items": 7}, '
+                b'"releases": ['
+                b'{"id": 101, "type": "release", "title": "A"},'
+                b'{"id": 102, "type": "release", "title": "B"}'
+                b']}',
+                200,
+            ),
+            '/artists/1/releases?page=2&per_page=50': (
+                b'{"pagination": {"per_page": 50, "pages": 2, "items": 7}, '
+                b'"releases": [{"id": 103, "type": "release", "title": "C"}]}',
+                200,
+            ),
+        })
+
+        results = client.artist(1).releases
+        self.assertEqual([r.id for r in results[1:]], [102, 103])
+
     def test_timeout_defaults_to_none(self):
         # Need to create client without LoggingDelegator here
         # self.d would throw AttributeError trying to access timeout properties on LoggingDelegator
