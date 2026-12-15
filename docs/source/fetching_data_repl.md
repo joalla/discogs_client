@@ -123,6 +123,28 @@ page number:
 [...]
 ```
 
+Narrow the versions down with `filter()`, which takes the parameters of the
+[Master Release Versions](https://www.discogs.com/developers#page:database,header:database-master-release-versions)
+endpoint as keyword arguments (`format`, `label`, `released` and `country`).
+Sort them with `sort()`, and set the page size with `per_page`:
+
+```python
+>>> vinyl = master_release.versions.filter(format='Vinyl', country='UK')
+>>> vinyl.sort('released', 'asc')
+>>> vinyl.per_page = 100
+>>> for release in vinyl:
+...     print(release.title)
+```
+
+`filter()` replaces any filters set before, and returns the list itself, so
+calls can be chained. Use `per_page` and `page()` for paging rather than
+passing `page` or `per_page` to `filter()`; a `page` passed there would be
+sent with every request.
+
+Other paginated lists, such as `label.releases` or `artist.releases`, have the
+same `filter()` and `sort()` methods. Which parameters they accept depends on
+the API endpoint behind them.
+
 Get the tracklist for this `MasterRelease`:
 
 ```python

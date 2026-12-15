@@ -166,6 +166,32 @@ class ModelsTestCase(DiscogsClientTestCase):
         r2 = self.d.release(3329867)
         self.assertTrue(r2.master is None)
 
+    def test_master_versions_filter(self):
+        """filter() and sort() on master versions are sent to the API"""
+        from discogs_client import Client
+        from discogs_client.fetchers import LoggingDelegator, MemoryFetcher
+        client = Client('ua')
+        client._base_url = ''
+        client._fetcher = LoggingDelegator(MemoryFetcher({
+            '/masters/1': (
+                b'{"id": 1, "title": "M", "versions_url": "/masters/1/versions"}',
+                200,
+            ),
+            '/masters/1/versions?page=1&per_page=50&sort=released&sort_order=asc'
+            '&format=Vinyl&country=UK': (
+                b'{"pagination": {"per_page": 50, "pages": 1, "items": 1}, '
+                b'"versions": [{"id": 7, "title": "M (UK vinyl)"}]}',
+                200,
+            ),
+        }))
+
+        versions = client.master(1).versions
+        versions.filter(format='Vinyl', country='UK').sort('released', 'asc')
+        self.assertEqual([r.id for r in versions], [7])
+        method, url, data, headers = client._fetcher.last_request
+        self.assertEqual(url, '/masters/1/versions?page=1&per_page=50'
+                              '&sort=released&sort_order=asc&format=Vinyl&country=UK')
+
     def test_user_writable(self):
         """User profile can be updated"""
         u = self.d.user('example')
