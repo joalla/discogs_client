@@ -551,6 +551,10 @@ class Release(PrimaryAPIObject):
     country = SimpleField()  #:
     notes = SimpleField()  #:
     formats = SimpleField()  #:
+    #: A list of dicts with the release's barcodes, matrix and runout
+    #: etchings and other identifiers. Each has ``type`` and ``value`` keys
+    #: and may have a ``description``.
+    identifiers = SimpleField()
     #: In search results, this is populated from the API's singular
     #: ``style`` key.
     styles = SimpleField()
@@ -583,6 +587,16 @@ class Release(PrimaryAPIObject):
             return Master(self.client, {'id': master_id})
         else:
             return None
+
+    @property
+    def barcodes(self):
+        """A list of the release's barcode values, as strings, taken from
+        ``identifiers``. Empty if the release has none."""
+        return [
+            identifier['value']
+            for identifier in self.fetch('identifiers') or []
+            if identifier.get('type') == 'Barcode' and 'value' in identifier
+        ]
 
     @property
     def marketplace_stats(self):
