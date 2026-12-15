@@ -361,7 +361,21 @@ class BasePaginatedResponse:
         than reported, this may yield incorrect results — set
         ``client.trust_per_page = False`` to fall back to a sequential page
         walk at the cost of performance.
+
+        A slice such as ``results[:10]`` returns a plain list, fetching only
+        the pages it needs.
         """
+        if isinstance(index, slice):
+            items = []
+            for i in range(*index.indices(len(self))):
+                try:
+                    items.append(self[i])
+                except IndexError:
+                    # The API reported more items than it returned.
+                    if (index.step or 1) > 0:
+                        break
+            return items
+
         if self.client._trust_per_page:
             page_index = index // self.per_page + 1
             offset = index % self.per_page
